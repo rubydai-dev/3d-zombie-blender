@@ -1,0 +1,3 @@
+# Script gửi lên máy Linux phải giữ xuống dòng kiểu LF, kể cả khi clone trên Windows
+*.sh text eol=lf
+*.py text eol=lf

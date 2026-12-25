@@ -1,0 +1,22 @@
+# File cảnh Blender: nặng, và lưu đường dẫn cá nhân của máy đã tạo ra chúng
+*.blend
+*.blend[0-9]*
+export/
+
+# Ảnh, video và khung hình render
+renders/
+out/
+
+# Python, hệ điều hành, trình soạn thảo
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.claude/
+
+# Khóa và mật khẩu
+.env
+.env.*
+*.pem
+id_ed25519*
+id_rsa*
