@@ -1,6 +1,6 @@
 # Zombie hẻm đêm
 
-Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ theo sau, rồi cả hai cùng gầm. Nhân vật, bối cảnh, chuyển động và âm thanh được dựng bằng script Python cho Blender. Toàn bộ asset là CC0, **không cần ghi công** khi đăng video.
+Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ theo sau, rồi cả hai cùng gầm. Nhân vật, bối cảnh, chuyển động và âm thanh được dựng bằng script Python cho Blender. Toàn bộ asset của video này là CC0, **không cần ghi công** khi đăng.
 
 [![Xem video demo](docs/canh3.jpg)](docs/demo.mp4)
 
@@ -9,6 +9,8 @@ Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ th
 | Toàn cảnh | Trung cảnh |
 |---|---|
 | ![Hai zombie đi vào hẻm](docs/canh1.jpg) | ![Hai zombie tiến lại gần](docs/canh2.jpg) |
+
+**Video thứ hai:** [Ba người trên phố](demo_pho/README.md), bản nháp 11 giây có lời thoại, dùng ba nhân vật chưa nhiễm bệnh. Video này có giọng nói và ảnh nền không phải CC0.
 
 ## Cần có
 
@@ -62,12 +64,14 @@ Mỗi script có mục `CHỈNH Ở ĐÂY` ở đầu file. Bảng tra từng ph
 |---|---|
 | `nam/scripts/` | Zombie nam: áo thun trắng dính máu, quần jean, dép tổ ong, vết cắn ở cổ |
 | `nu/scripts/` | Zombie nữ: tóc nhuộm vàng, croptop caro, quần jean, giày trắng, vết cắn ở cẳng tay trái |
+| `nhom_song/` | Ba nhân vật nam chưa nhiễm bệnh, xem [hướng dẫn riêng](nhom_song/README.md) |
+| `demo_pho/` | Video ba người vừa đi vừa nói trên phố, xem [hướng dẫn riêng](demo_pho/README.md) |
 | `scripts/` | Chuyển động, ghép hai nhân vật, âm thanh |
 | `render_kit/` | Render khung hình, ghép video, render trên GPU thuê |
 | `docs/` | Video demo, ảnh và hướng dẫn |
 
-Các thư mục `blend/`, `textures/`, `renders/`, `out/` do script tạo ra và không nằm trong git.
+Các thư mục `blend/`, `textures/`, `renders/`, `out/` do script tạo ra và không nằm trong git. Các ảnh trong `demo_pho/anh/`, trừ `pho.png`, cũng vậy.
 
 ## Giấy phép asset
 
-Mọi asset đều là CC0. Danh sách nguồn: [CREDITS.md](CREDITS.md).
+Mọi asset của video zombie và của ba nhân vật đều là CC0. Riêng `demo_pho/` có thêm giọng nói, hiệu ứng ElevenLabs và ảnh phố với điều kiện riêng. Danh sách nguồn: [CREDITS.md](CREDITS.md).

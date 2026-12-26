@@ -9,6 +9,10 @@ textures/
 renders/
 out/
 
+# Lớp ảnh do demo_pho/scripts/a_anh_am.py tách ra từ pho.png
+demo_pho/anh/*
+!demo_pho/anh/pho.png
+
 # Python, hệ điều hành, trình soạn thảo
 __pycache__/
 *.pyc
