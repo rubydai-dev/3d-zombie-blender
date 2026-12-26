@@ -10,7 +10,19 @@ Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ th
 |---|---|
 | ![Hai zombie đi vào hẻm](docs/canh1.jpg) | ![Hai zombie tiến lại gần](docs/canh2.jpg) |
 
-**Video thứ hai:** [Ba người trên phố](demo_pho/README.md), bản nháp 11 giây có lời thoại, dùng ba nhân vật chưa nhiễm bệnh. Bản nháp này dùng giọng ElevenLabs gói miễn phí nên cần ghi công ElevenLabs khi đăng.
+## Video thứ hai: Ba người trên phố
+
+[![Ba người cầm vũ khí đi giữa con phố bỏ hoang](docs/pho.jpg)](demo_pho/nhap/nhap_360p.mp4)
+
+**[Xem video nháp (11 giây, 360p, có lời thoại)](demo_pho/nhap/nhap_360p.mp4)**
+
+Ba thanh niên chưa nhiễm bệnh thận trọng đi giữa một con phố Việt Nam bỏ hoang ban ngày: Hoàng bên trái, Minh ở giữa, Vinh bên phải. Họ nhắc lại chuyện kẹt xe ngày trước, rồi Minh giục cả nhóm đi nhanh trước khi tắt nắng.
+
+- **Góc quay:** góc nhìn thứ ba, một cú máy liên tục ở tầm mắt, lùi dần trước mặt ba người.
+- **Bối cảnh:** ảnh phố tạo bằng AI, chiếu lên các khối 3D đơn giản để có chiều sâu khi máy di chuyển.
+- **Âm thanh:** giọng nói tiếng Việt, tiếng bước chân, ba lô và gió tạo bằng ElevenLabs. Bản nháp dùng gói miễn phí nên cần ghi công ElevenLabs khi đăng.
+
+Lời thoại, cách dựng lại và chỉnh sửa: [demo_pho/README.md](demo_pho/README.md). Các phần dưới đây dành cho video zombie.
 
 ## Cần có
 
