@@ -1,5 +1,5 @@
-"""Giai đoạn (d): rig Mixamo, gắn trọng số cho da/quần áo/dép/tóc, xuất FBX để tải lên Mixamo.
-Kết quả: blend/d_rigged.blend (tư thế nghỉ), export/zombie_mixamo_upload.fbx, renders/d_*.png
+"""Giai đoạn (d): rig Mixamo, gắn trọng số cho da/quần áo/dép/tóc.
+Kết quả: blend/d_rigged.blend (tư thế nghỉ), renders/d_*.png
 """
 import bpy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,7 +11,7 @@ from mathutils import Matrix
 # ---------- CHỈNH Ở ĐÂY ----------
 SAMPLES = 48
 PRESERVE = False       # True giữ thể tích nhưng làm vai phồng
-SHOULDER_SOFT = 30     # làm mượt khớp vai (0 = giữ nguyên, vai sẽ vuông)
+SHOULDER_SOFT = 24     # làm mượt khớp vai (0 = giữ nguyên, vai sẽ vuông)
 SMOOTH_CLOTH = 6       # số lần làm mượt trọng số áo quần (tăng nếu vải gãy góc)
 # ---------------------------------
 PRE = "mixamorig:"
@@ -82,7 +82,7 @@ def attach(o):
 
 single = lambda n, b: np.eye(len(bones), dtype=np.float32)[np.full(n, bi[PRE + b])]
 # làm mượt vùng vai trên da, rồi áo lấy theo
-ax = np.abs(SP[:, 0]); zone = (smooth(.075, .115, ax) * smooth(.330, .270, ax) * smooth(1.20, 1.27, SP[:, 2] - Z0))[:, None]
+ax = np.abs(SP[:, 0]); zone = (smooth(.075, .115, ax) * smooth(.330, .270, ax) * smooth(1.13, 1.20, SP[:, 2] - Z0))[:, None]
 
 
 ed = np.array([(mp[e.vertices[0]], mp[e.vertices[1]]) for e in body.data.edges if e.vertices[0] in mp and e.vertices[1] in mp], np.int32)
@@ -99,51 +99,32 @@ for j, b in enumerate(bones):
 attach(body)
 for name, it in (("Shirt", SMOOTH_CLOTH * 2), ("Trousers", SMOOTH_CLOTH)):
     o = O[name]; w = relax(o.data, from_skin(coords(o.data)), it); bind(o, w)
-    if name == "Shirt":
-        SW, SPt = w, coords(o.data).copy()
-# cúc: mỗi cúc cứng, theo điểm vải gần nhất
-o = O["Shirt_Buttons"]; P = coords(o.data); e = np.zeros(len(o.data.edges) * 2, np.int32); o.data.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
-lab = np.arange(len(P))
-while True:
-    m = np.minimum(lab[e[:, 0]], lab[e[:, 1]]); new = lab.copy(); np.minimum.at(new, e[:, 0], m); np.minimum.at(new, e[:, 1], m)
-    if (new == lab).all():
-        break
-    lab = new
-w = np.zeros((len(P), len(bones)), np.float32)
-for l in np.unique(lab):
-    c = P[lab == l].mean(0); w[lab == l] = SW[((SPt - c) ** 2).sum(1).argmin()]
-bind(o, w)
 # mắt, răng, lưỡi, lông mày, lông mi: theo xương đầu
 for o in kids:
     if o.name.startswith("Zombie_Body."):
         bind(o, single(len(o.data.vertices), "Head"))
-# dép: cứng theo bàn chân, chỉ gập nhẹ ở khớp ngón
+# giày: cứng theo bàn chân, gập nhẹ ở khớp ngón; cổ tất theo cẳng chân
 for sd, S in (("L", "Left"), ("R", "Right")):
     tb = rig.data.bones[PRE + S + "ToeBase"].head_local
-    for part in ("Sandal_Sole_", "Sandal_Upper_"):
+    for part in ("Shoe_", "Lace_"):
         o = O[part + sd]; P = coords(o.data); t = smooth(.012, -.030, P[:, 1] - tb.y)[:, None] * .85
-        bind(o, single(len(P), S + "Foot") * (1 - t) + single(len(P), S + "ToeBase") * t)
+        w = single(len(P), S + "Foot") * (1 - t) + single(len(P), S + "ToeBase") * t
+        if part == "Shoe_":
+            a = np.zeros(len(P), np.float32); o.data.attributes["sock"].data.foreach_get("value", a); k = (a * smooth(.07, .10, P[:, 2]))[:, None]; w = w * (1 - k) + from_skin(P) * k
+        bind(o, w)
 # tóc: gắn cứng vào xương đầu
 hair = O["Hair"]; m = hair.matrix_world.copy(); hair.parent = rig; hair.parent_type = "BONE"; hair.parent_bone = PRE + "Head"
 bpy.context.view_layer.update(); hair.matrix_world = m
 for o in O:
     if o.type == "MESH":
         o.cycles.shadow_terminator_geometry_offset = .1
-rig.location.z += SOLE_LIFT if (SOLE_LIFT := .024 - Z0) else 0      # đế dép chạm đất z = 0
+rig.location.z += SOLE_LIFT if (SOLE_LIFT := -min(coords(O[n].data)[:, 2].min() for n in ("Shoe_L", "Shoe_R"))) else 0      # đế giày chạm đất z = 0
 for o in O:
     if o.type in ("CAMERA", "LIGHT"):
         o.location.z += SOLE_LIFT
 rig.show_in_front = True; rig.data.display_type = "STICK"; bpy.context.view_layer.update()
 print("NOTE mods", [(m.type) for m in body.modifiers], [(m.type) for m in O["Trousers"].modifiers])
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND, "d_rigged.blend"))
-
-# ---------- bản rút gọn để tải lên Mixamo ----------
-dm = bpy.data.meshes.new("Zombie_Mixamo"); dm.from_pydata([Vector(p) for p in SP], [], [[mp[i] for i in p.vertices] for p in body.data.polygons if all(i in mp for i in p.vertices)])
-doll = O.new("Zombie_Mixamo", dm); sc.collection.objects.link(doll); bind(doll, W)
-bpy.ops.object.select_all(action="DESELECT"); doll.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
-fbx = os.path.join(ROOT, "export", "zombie_mixamo_upload.fbx")
-bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
-O.remove(doll); print("NOTE fbx", os.path.getsize(fbx))
 
 # ---------- thử tư thế ----------
 pb = rig.pose.bones
@@ -165,7 +146,7 @@ def pose(rows):
     for r in rows:
         turn(*r)
     bpy.context.view_layer.update()
-    lo = min(min((o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ Vector(c)).z for c in o.evaluated_get(bpy.context.evaluated_depsgraph_get()).bound_box) for o in O if o.name.startswith("Sandal_Sole"))
+    lo = min(min((o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ Vector(c)).z for c in o.evaluated_get(bpy.context.evaluated_depsgraph_get()).bound_box) for o in O if o.name.startswith("Shoe_"))
     pb[PRE + "Hips"].matrix = Matrix.Translation((0, 0, -lo)) @ pb[PRE + "Hips"].matrix; bpy.context.view_layer.update()
 
 

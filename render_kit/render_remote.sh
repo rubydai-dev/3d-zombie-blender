@@ -7,7 +7,7 @@ set -u
 HOST=$1; PORT=$2; W=${3:-1920}; S=${4:-64}; JOBS=${5:-2}
 cd "$(dirname "$0")/.." || exit 1
 BLEND=blend/h_demo.blend; OUT=out/frames_${W}_s$S; R=/root/render; KEEP="-o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
-[ -f $BLEND ] || { echo "Thiếu $BLEND (xem README, phần Dựng lại từ đầu)"; exit 1; }
+[ -f $BLEND ] || { echo "Thiếu $BLEND (chạy: bash build.sh)"; exit 1; }
 mkdir -p "$OUT"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # SSH của Salad luôn trả mã thoát 1, nên chỉ tin vào nội dung in ra
 run() { ssh $KEEP -o BatchMode=yes -p "$PORT" "root@$HOST" -- "$1" 2>&1; }

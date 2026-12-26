@@ -1,9 +1,11 @@
 # File cảnh Blender: nặng, và lưu đường dẫn cá nhân của máy đã tạo ra chúng
 *.blend
 *.blend[0-9]*
-export/
 
-# Ảnh, video và khung hình render
+# Mask do script nướng ra, build.sh tạo lại
+textures/
+
+# Ảnh, video, khung hình render và log
 renders/
 out/
 

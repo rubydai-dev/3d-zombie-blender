@@ -5,7 +5,7 @@ Khung đã có trong OUT thì bỏ qua, nên chạy lại là render tiếp.
 import bpy, os, sys, time
 a = dict(x.split("=", 1) for x in sys.argv[sys.argv.index("--") + 1:])
 OUT, W, S = os.path.abspath(a["OUT"]), int(a.get("W", 1920)), int(a.get("S", 64))
-RANGES = [(1, 108), (201, 272), (401, 508)]          # khớp SHOTS trong scripts/h_demo.py
+RANGES = [(1, 108), (201, 272), (401, 508)]          # khớp SHOTS trong scripts/h_nam.py và h_nu.py
 sc = bpy.context.scene
 prefs = bpy.context.preferences.addons["cycles"].preferences
 

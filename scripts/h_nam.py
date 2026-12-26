@@ -1,5 +1,5 @@
-"""Giai đoạn (h): video demo 3 cảnh -> blend/h_demo.blend + khung hình PNG
-Dùng: Blender -b --python scripts/h_demo.py -- OUT=<thư mục> [W=1280] [S=48] [F=1,40,230]  (F: chỉ render vài khung)
+"""Chuyển động 3 cảnh của zombie nam (đi trước), máy quay, ánh sáng -> blend/nam.blend
+Dùng: Blender -b --python scripts/h_nam.py   (chạy cả chuỗi: build.sh)
 Cảnh 1 khung 1-108, cảnh 2 khung 201-272, cảnh 3 khung 401-508 (cách nhau để motion blur không dính qua chỗ cắt)
 """
 import bpy, os, sys, math, time
@@ -7,14 +7,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from pose_tools import WALK, FINGERS, PRE
 from mathutils import Matrix, Vector, noise
-a = dict(x.split("=", 1) for x in sys.argv[sys.argv.index("--") + 1:])
-OUT, W, SAMPLES = os.path.abspath(a["OUT"]), int(a.get("W", 1280)), int(a.get("S", 48))
+W, SAMPLES = 1280, 48                              # chỉ là mặc định trong file, render_frames.py đặt lại khi render
+os.makedirs(BLEND, exist_ok=True)
 # ---------- CHỈNH Ở ĐÂY ----------
 FPS, CYCLE, STRIDE = 24, 1.5, .72                 # nhịp bước (giây), sải một chu kỳ (mét)
 SHOTS = [(1, 108, "wide"), (201, 272, "medium"), (401, 508, "close")]
+LECH = -.24                                       # nam đi lệch trái khung hình
 T_BLINK, T_GLANCE, T_LOCK, T_SNARL, T_ROAR = .45, .95, 1.75, 2.1, 2.75      # giây trong cảnh 3
 # ---------------------------------
-bpy.ops.wm.open_mainfile(filepath=os.path.join(BLEND, "e_alley_night.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT, "nam", "blend", "e_alley_night.blend"))
 sc = bpy.context.scene; O = bpy.data.objects; rig = O["Zombie_Rig"]; pb = rig.pose.bones
 sc.timeline_markers.clear(); sc.render.fps = FPS
 order = []
@@ -59,6 +60,7 @@ class Pose:
 
 
 PREVQ = {}
+rig.location.x += LECH; bpy.context.view_layer.update()
 def foot(S, t, moving):
     """vị trí mũi bàn chân (m, theo hướng đi), độ nhấc, góc nhấc gót"""
     left = S == "Left"; sw = .36 if left else .46; u = t / CYCLE + (0 if left else .5); k = math.floor(u); p = u - k
@@ -90,6 +92,7 @@ def body(t, y0, moving, tc=None):
     add("Head", "Y", -6 * roar + 7 * math.sin(ph - .9) * amp + jerk + 3 * nz(t, 2, .8)); add("Head", "X", -5 * roar + 9 * pre + 4 * amp * math.sin(2 * ph - .8) + 3 * nz(t, 3, .9) + 2.2 * roar * nz(t, 9, 11))
     add("LeftArm", "X", 11 * amp * math.sin(ph - .6) + 3 * nz(t, 6, .9) - 14 * roar); add("RightArm", "X", -8 * amp * math.sin(ph - .8) + 3 * nz(t, 7, .9) - 26 * roar)
     add("LeftForeArm", "X", 7 * amp * math.sin(ph - 1.2) + 4 * nz(t, 8, 1.2)); add("RightForeArm", "X", -6 * amp * math.sin(ph - 1.4) - 14 * roar); add("LeftHand", "X", 9 * amp * math.sin(ph - 1.8)); add("RightHand", "X", -8 * amp * math.sin(ph - 2.0))
+    if moving: add("RightArm", "Y", 13); add("RightArm", "X", 10)
     for n, d in FINGERS:
         P_f.setdefault(n, d)
     for b, ax, d in WALK:
@@ -127,6 +130,7 @@ def keycam(c, f, loc, look, focus, fst, shake, t):
     c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_quaternion", frame=f); c.data.dof.keyframe_insert("focus_distance", frame=f)
 
 
+CAM["close"].data.lens = 48
 for f0, f1, kind in SHOTS:
     PREVQ.clear(); mk = sc.timeline_markers.new(kind, frame=f0 - 1); mk.camera = CAM[kind]
     for f in range(f0 - 1, f1 + 2):
@@ -138,16 +142,16 @@ for f0, f1, kind in SHOTS:
         base = Vector((face.x * .4, face.y, 0))
         if kind == "wide":
             prop("Blink", f, blink(s, 2.6)); prop("Look_Side", f, .3 * nz(s, 31, .6)); prop("Look_Vertical", f, -.25); prop("Jaw_Open", f, .18 + .1 * nz(s, 32, 1)); prop("Snarl", f, 0); prop("Roar", f, 0)
-            e = ss(0, 1, s / T) * .5 + s / T * .5; keycam(CAM[kind], f, (.42 - .12 * e, -5.4 + .75 * e, .55 + .12 * e), (-.03, 0, 1.08 + .03 * e), face, 4.0, 0, s)
+            e = ss(0, 1, s / T) * .5 + s / T * .5; keycam(CAM[kind], f, (.42 - .12 * e, -5.4 + .75 * e, .55 + .12 * e), (.02, 0, 1.05 + .03 * e), face, 5.6, 0, s)
         elif kind == "medium":
             prop("Blink", f, blink(s, 1.9)); prop("Look_Side", f, -.7 * ss(.5, .62, s) + 1.0 * ss(1.5, 1.6, s)); prop("Look_Vertical", f, -.2 * (1 - ss(1.4, 1.6, s))); prop("Jaw_Open", f, .22 + .12 * nz(s, 33, 1.2)); prop("Snarl", f, .35 * ss(1.7, 2.3, s)); prop("Roar", f, 0)
-            keycam(CAM[kind], f, (-.52 + .10 * s / T, .36 - 2.75 - .9 * s / T, 1.18), (.02, .36 - .1 - 1.25 * s / T, 1.27), face, 2.8, 0, s + 20)
+            keycam(CAM[kind], f, (-.50 + .10 * s / T, .36 - 3.05 - .9 * s / T, 1.20), (.10, .36 - .1 - 1.25 * s / T, 1.19), face, 5.6, 0, s + 20)
         else:
             r = ss(T_ROAR, T_ROAR + .16, s); prop("Roar", f, r * (1 + .06 * nz(s, 34, 12))); prop("Snarl", f, .85 * ss(T_SNARL, T_SNARL + .35, s) * (1 - r)); prop("Jaw_Open", f, .12 * (1 - ss(T_SNARL, T_ROAR, s)))
             prop("Blink", f, max(blink(s, T_BLINK), blink(s, T_BLINK + .30) * .8, blink(s, T_LOCK - .02) * .9)); prop("Look_Side", f, -.85 * ss(T_GLANCE, T_GLANCE + .09, s) + 1.25 * ss(T_LOCK, T_LOCK + .1, s)); prop("Look_Vertical", f, -.35 * (1 - ss(T_LOCK, T_LOCK + .1, s)) + .1 * r)
             if f == f0 - 1: F0 = face.copy()
             lunge = ss(T_ROAR - .04, T_ROAR + .45, s)
-            tr = F0.lerp(face, .75); keycam(CAM[kind], f, (F0.x + .40 - .06 * s / T - .10 * lunge, F0.y - 1.42 + .10 * s / T + .24 * lunge, F0.z - .06 - .04 * lunge), (tr.x + .01, tr.y, tr.z - .035), face, 2.8, .022 * r, s + 40)
+            tr = F0.lerp(face, .75); keycam(CAM[kind], f, (F0.x + .14 - .06 * s / T - .10 * lunge, F0.y - 1.55 + .10 * s / T + .24 * lunge, F0.z - .06 - .04 * lunge), (tr.x + .17, tr.y, tr.z - .045), face, 5.6, .022 * r, s + 40)
         eye.location = face + Vector((.20, -1.60, .02)); eye.rotation_euler = (face - eye.location).to_track_quat("-Z", "Y").to_euler(); eye.keyframe_insert("location", frame=f); eye.keyframe_insert("rotation_euler", frame=f)
 print("NOTE reach", len(WARN), WARN[:12])
 
@@ -155,23 +159,4 @@ setup_cycles(SAMPLES); c = sc.cycles; c.adaptive_threshold = .05; c.denoiser = "
 sc.render.use_persistent_data = True; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, W * 9 // 16, 100; sc.render.image_settings.file_format = "PNG"
 rig.show_in_front = False; sc.frame_start, sc.frame_end = SHOTS[0][0], SHOTS[-1][1]
-if "SAVE" in a: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND, "h_demo.blend"))
-os.makedirs(OUT, exist_ok=True)
-if "MB" in a: sc.render.use_motion_blur = a["MB"] == "1"
-if "SIDE" in a:                                              # xem nhanh dáng đi từ bên hông, không ánh sáng
-    sc.render.engine = "BLENDER_WORKBENCH"; sc.render.use_motion_blur = False
-    for o in O:
-        if o.name.split(".")[0] in ("House", "Plinth", "Fog", "Shutter", "ShutterBox", "Door", "Bar", "Rail", "Win", "WinBar", "Win2", "Sill", "AC", "Fan", "Pipe", "Awning", "Bag", "Stool", "Pole", "Wire", "Cross", "Loop", "Hair"): o.hide_render = True
-    sc.timeline_markers.clear(); sidec = camera("Side", (7, 1.5, .9), (0, 1.5, .9), 90)
-    for o in O:
-        if o.name.startswith(("Moon", "Street", "Wall", "Far", "Meters")): o.hide_render = True
-    CAM = {k: sidec for k in CAM}
-frames = [int(x) for x in a["F"].split(",")] if "F" in a else [f for f0, f1, _ in SHOTS for f in range(f0, f1 + 1)]
-for i, f in enumerate(frames):
-    p = os.path.join(OUT, f"{f:04d}.png")
-    if os.path.exists(p): continue           # chạy lại thì render tiếp
-    t0 = time.time(); sc.frame_set(f)
-    if "SIDE" in a:
-        dg = bpy.context.evaluated_depsgraph_get(); print("SOLE", f, [round(min((e.matrix_world @ v.co).z for v in e.data.vertices), 3) for e in (O[n].evaluated_get(dg) for n in ("Sandal_Sole_L", "Sandal_Sole_R"))])
-    sc.camera = CAM[next(k for f0, f1, k in SHOTS if f0 <= f <= f1)]
-    sc.render.filepath = p[:-4] + "_part.png"; bpy.ops.render.render(write_still=True); os.replace(p[:-4] + "_part.png", p); print(f"NOTE frame {f} {i + 1}/{len(frames)} {time.time() - t0:.1f}s", flush=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND, "nam.blend"))

@@ -1,94 +1,73 @@
 # Zombie hẻm đêm
 
-Nhân vật zombie 3D và bối cảnh hẻm đêm, dựng gần như hoàn toàn bằng script Python cho Blender: cơ thể, da, vết cắn, quần áo, tóc, bộ xương, biểu cảm, ánh sáng, chuyển động và cả âm thanh.
+Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ theo sau, rồi cả hai cùng gầm. Nhân vật, bối cảnh, chuyển động và âm thanh được dựng bằng script Python cho Blender. Toàn bộ asset là CC0, **không cần ghi công** khi đăng video.
 
-[![Xem video demo](docs/roar.jpg)](docs/demo.mp4)
+[![Xem video demo](docs/canh3.jpg)](docs/demo.mp4)
 
-**[Xem video demo (13 giây)](docs/demo.mp4)**
+**[Xem video demo (13 giây, bản xem thử 360p)](docs/demo.mp4)**
 
 | Toàn cảnh | Trung cảnh |
 |---|---|
-| ![Zombie lê bước trong hẻm](docs/wide.jpg) | ![Zombie tiến lại gần](docs/medium.jpg) |
+| ![Hai zombie đi vào hẻm](docs/canh1.jpg) | ![Hai zombie tiến lại gần](docs/canh2.jpg) |
 
 ## Cần có
 
 - [Blender 5.2 LTS](https://www.blender.org/download/lts/) (đã chạy với 5.2.2)
 - Tiện ích [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18, cài trong Blender
-- Các gói [asset MakeHuman](https://static.makehumancommunity.org/assets/assetpacks.html), cài qua MPFB: `makehuman_system_assets`, `eyebrows01`, `shirts02`, `pants02`
+- Hai gói [asset MakeHuman](https://static.makehumancommunity.org/assets/assetpacks.html), cài qua MPFB: `makehuman_system_assets`, `eyebrows01`
 - `ffmpeg` để ghép video
 - GPU: Apple Silicon hoặc NVIDIA
 
-## Dựng lại từ đầu
+## Làm video
 
-Repo không chứa file `.blend`. Chạy lần lượt các script dưới đây để tạo lại chúng trong thư mục `blend/`:
+**1. Dựng cảnh.** Tạo `blend/h_demo.blend`, mất khoảng 1,5 phút trên M1 Pro:
+
+```bash
+bash build.sh
+```
+
+Nếu Blender không nằm ở vị trí mặc định trên Mac, chạy `BLENDER=<đường dẫn tới blender> bash build.sh`.
+
+**2. Render 288 khung hình:**
 
 ```bash
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
-mkdir -p blend renders export
-for s in a_body_face b1_bake_masks b2_skin_eyes c1_clothes c2_sandals c3_hair c4_assemble d_rig f_expressions e_alley; do
-  "$BLENDER" -b --python scripts/$s.py || break
-done
+"$BLENDER" -b blend/h_demo.blend --python render_kit/render_frames.py -- OUT=out/360p W=640 S=12
 ```
 
-| Script | Việc |
-|---|---|
-| `a_body_face.py` | Cơ thể và khuôn mặt |
-| `b1_bake_masks.py`, `b2_skin_eyes.py` | Gân, vết cắn, máu, da và mắt |
-| `c1_clothes.py` … `c4_assemble.py` | Quần áo, dép tổ ong, tóc, ráp lại |
-| `d_rig.py` | Bộ xương theo chuẩn Mixamo |
-| `f_expressions.py` | Gầm, nhe răng, chớp mắt, liếc |
-| `e_alley.py` | Hẻm đêm, đèn, máy quay |
-| `h_demo.py`, `h_sound.py` | Chuyển động và âm thanh của video demo |
+| Bản | Tham số | Thời gian trên M1 Pro |
+|---|---|---|
+| Xem thử 360p | `W=640 S=12` | khoảng 30 phút |
+| 486p | `W=864 S=16` | khoảng 50 phút (ước tính) |
+| Full HD | `W=1920 S=64` | lâu hơn nhiều, nên [thuê GPU](docs/thue-gpu.md) |
 
-Mỗi script có mục `CHỈNH Ở ĐÂY` ở đầu file.
+Bị ngắt giữa chừng thì chạy lại đúng lệnh đó, các khung đã xong được bỏ qua. Khi đổi cảnh hoặc độ phân giải, dùng thư mục `OUT` mới để không lẫn khung cũ.
 
-## Render video demo
-
-Tạo `blend/h_demo.blend` (kèm một khung thử), render các khung rồi ghép video:
+**3. Ghép video và âm thanh:**
 
 ```bash
-"$BLENDER" -b --python scripts/h_demo.py -- OUT=out/test SAVE=1 F=481
-"$BLENDER" -b blend/h_demo.blend --python render_kit/render_frames.py -- OUT=out/frames W=960 S=28
-bash render_kit/assemble.sh out/frames renders/demo.mp4
+bash render_kit/assemble.sh out/360p renders/demo.mp4
 ```
 
-Bị ngắt giữa chừng thì chạy lại lệnh thứ hai, các khung đã xong được bỏ qua. Bản 960×540 mất khoảng 40 phút tới hơn 1 tiếng trên M1 Pro.
+## Chỉnh sửa
 
-## Render trên GPU thuê
+Mỗi script có mục `CHỈNH Ở ĐÂY` ở đầu file. Bảng tra từng phần nằm ở [docs/chinh-sua.md](docs/chinh-sua.md).
 
-`render_kit/render_remote.sh` chạy trên máy của bạn (Mac, Linux hoặc Windows, không cần GPU) và điều khiển máy thuê qua SSH: gửi cảnh lên, cài Blender, render, tải từng khung về ngay khi xong rồi ghép MP4. Cần có `blend/h_demo.blend` từ bước trên, hoặc chép từ máy khác sang.
+- Sửa nhân vật (`nam/`, `nu/`): chạy lại `bash build.sh`.
+- Chỉ sửa chuyển động, máy quay (`scripts/`): chạy `bash build.sh ghep` cho nhanh.
 
-**Trên Windows:** cài [Git for Windows](https://git-scm.com/download/win), Blender và ffmpeg (`winget install Gyan.FFmpeg`), rồi chạy mọi lệnh trong **Git Bash**.
+## Cấu trúc
 
-**Yêu cầu với máy thuê:** Ubuntu, GPU NVIDIA, SSH quyền root và chép được file qua `scp`. Trên RunPod, dùng địa chỉ **SSH over exposed TCP**.
+| Thư mục | Nội dung |
+|---|---|
+| `nam/scripts/` | Zombie nam: áo thun trắng dính máu, quần jean, dép tổ ong, vết cắn ở cổ |
+| `nu/scripts/` | Zombie nữ: tóc nhuộm vàng, croptop caro, quần jean, giày trắng, vết cắn ở cẳng tay trái |
+| `scripts/` | Chuyển động, ghép hai nhân vật, âm thanh |
+| `render_kit/` | Render khung hình, ghép video, render trên GPU thuê |
+| `docs/` | Video demo, ảnh và hướng dẫn |
 
-**Với [SaladCloud](https://portal.salad.com):**
+Các thư mục `blend/`, `textures/`, `renders/`, `out/` do script tạo ra và không nằm trong git.
 
-1. Tạo khóa SSH nếu chưa có: `ssh-keygen -t ed25519`. Dán nội dung `~/.ssh/id_ed25519.pub` vào mục **SSH Keys**.
-2. Tạo container group với cấu hình:
+## Giấy phép asset
 
-   | Mục | Giá trị |
-   |---|---|
-   | Image | `ubuntu:24.04` |
-   | Command | `sleep infinity` |
-   | Replica | 1 |
-   | GPU | RTX 4090 hoặc 3090 |
-   | vCPU / RAM / ổ đĩa | 8 / 30 GB / 20 GB |
-   | Biến môi trường | `NVIDIA_DRIVER_CAPABILITIES=all` |
-
-3. Khi máy đang chạy, mở instance để lấy lệnh `ssh root@<host> -p <port>`, rồi chạy trên máy của bạn:
-
-   ```bash
-   bash render_kit/render_remote.sh <host> <port>              # 1920 px, 64 samples
-   bash render_kit/render_remote.sh <host> <port> 960 16       # thử nhanh, rẻ
-   ```
-
-4. Khi script báo đã tải đủ khung, **dừng và xóa container group** để ngừng tính tiền.
-
-Máy trên Salad có thể bị ngắt bất cứ lúc nào và mất hết dữ liệu. Khi đó, chạy lại đúng lệnh với host và port mới, chỉ các khung còn thiếu được render.
-
-Đừng để mật khẩu, khóa hay tài khoản đăng nhập trên máy thuê.
-
-## Nguồn và giấy phép
-
-Áo sơ mi của Elvaerwyn (CC BY) và quần của Mindfront (CC BY 4.0) từ MakeHuman Community, đều đã chỉnh sửa. Khi đăng video hoặc ảnh render, cần ghi công theo mẫu trong [CREDITS.md](CREDITS.md).
+Mọi asset đều là CC0. Danh sách nguồn: [CREDITS.md](CREDITS.md).

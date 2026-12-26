@@ -12,7 +12,7 @@ from mathutils.bvhtree import BVHTree
 # ---------- CHỈNH Ở ĐÂY ----------  "LR:" = cả hai bên
 EXPR = {
     "Jaw_Open": {"mouth-open": 1.0},
-    "Roar": {"mouth-open": 1.08, "mouth-upward-retraction": .55, "mouth-retraction": .35, "mouth-depression": .35, "LR:nose-*-elevation": .85, "LR:nose-*-dilatation": .7,
+    "Roar": {"mouth-open": 1.05, "mouth-upward-retraction": .40, "mouth-retraction": .35, "mouth-depression": .35, "LR:nose-*-elevation": .85, "LR:nose-*-dilatation": .7,
              "LR:eyebrows-*-down": .95, "LR:eye-*-slit": .25, "neck-platysma": .9},
     "Snarl": {"mouth-open": .22, "mouth-upward-retraction": .85, "mouth-parling": .5, "nose-left-elevation": 1.0, "nose-right-elevation": .45, "LR:nose-*-dilatation": .5,
               "eyebrows-left-down": 1.0, "eyebrows-right-down": .7, "eye-left-slit": .45, "eye-right-slit": .2, "neck-platysma": .4},
@@ -23,7 +23,7 @@ EXPR = {
 SIDE_DEG, VERT_DEG = 30, 20                    # góc liếc tối đa
 # tên shape key -> biểu thức từ thanh trượt trên rig
 AXES = {"Look_Left": ("Look_Side", "max(v, 0)"), "Look_Right": ("Look_Side", "max(-v, 0)"), "Look_Up": ("Look_Vertical", "max(v, 0)"), "Look_Down": ("Look_Vertical", "max(-v, 0)")}
-LIP_LIFT = {"Roar": .0085, "Snarl": .0070}      # nhấc môi trên để lộ răng, mét
+LIP_LIFT = {"Roar": .0060, "Snarl": .0055}      # nhấc môi trên để lộ răng, mét
 TEETH_STAIN = (.20, .135, .060); GUM = (.050, .010, .011); TONGUE = (.070, .026, .034)
 SAMPLES = 64
 # ---------------------------------
@@ -131,6 +131,17 @@ for i in co:
     if abs(p[0]) < .040 and tp[:, 2].min() - .022 < p[2] < tp[:, 2].max() + .010 and p[1] < tp[:, 1].max() + .05:
         # nằm trong miệng = bị thịt che ở phía trước, trên và dưới
         inside[i] = float(all(bvh.ray_cast(Vector(p) + Vector(d) * .0012, Vector(d), r)[0] for d, r in (((0, -1, 0), .08), ((0, 0, 1), .06), ((0, 0, -1), .055))))
+# khi há miệng, thành trong không được đâm xuyên ra mặt ngoài: đẩy lùi vào sau lớp da
+deep = np.flatnonzero(inside > 0); outer = [f for f in polys if inside[list(f)].max() == 0]; on = np.zeros((len(P), 3), np.float32)
+for ex in ("Roar", "Snarl", "Jaw_Open"):
+    kb_ = keys()[ex]; ref = body.data.shape_keys.reference_key; a_ = np.zeros(len(P) * 3, np.float32); kb_.data.foreach_get("co", a_); r_ = np.zeros_like(a_); ref.data.foreach_get("co", r_)
+    Q = P + (a_ - r_).reshape(-1, 3); tr_ = BVHTree.FromPolygons([Vector(q) for q in Q], outer); fixed = 0
+    for i in deep:
+        loc, nn, _, d_ = tr_.find_nearest(Vector(Q[i]))
+        depth = -(Vector(Q[i]) - loc).dot(nn)
+        if d_ < .02 and depth < .0022:
+            Q[i] = np.array(loc - nn * .0022); fixed += 1
+    kb_.data.foreach_set("co", (r_.reshape(-1, 3) + Q - P).ravel()); print("NOTE mouth wall pushed", ex, fixed, "/", len(deep))
 ring = np.zeros_like(inside)
 for f in polys:                                      # lan thêm một vòng đỉnh cho mép trong môi
     ring[list(f)] = np.maximum(ring[list(f)], inside[list(f)].max() * .8)

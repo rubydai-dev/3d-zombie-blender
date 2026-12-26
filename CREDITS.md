@@ -1,45 +1,29 @@
 # Nguồn và giấy phép
 
-Tra ngày 25/12/2026. Nguồn: https://static.makehumancommunity.org/assets/assetpacks.html
+Mọi asset trong video đều là CC0: dùng tự do, kể cả thương mại, không cần ghi công. Kiểm tra ngày 26/12/2026 theo giấy phép ghi trong file asset và trên [trang asset MakeHuman](https://static.makehumancommunity.org/assets/assetpacks.html).
+
+## Asset đang dùng
+
+| Asset | Dùng cho | Nguồn | Giấy phép |
+|---|---|---|---|
+| Lưới cơ thể, target khuôn mặt và biểu cảm, bộ xương | cả hai | kèm MPFB | CC0 |
+| Mắt `high-poly`, răng `teeth_base`, lưỡi `tongue01`, lông mi `eyelashes01` | cả hai | makehuman_system_assets | CC0 |
+| Da `young_asian_male` | nam | makehuman_system_assets | CC0 |
+| Áo thun và quần jean `male_casualsuit06` (đã sửa màu, bụi, máu) | nam | makehuman_system_assets | CC0 |
+| Lông mày `mindfront_eyebrows_05` | nam | eyebrows01 | CC0 |
+| Da `young_asian_female`, lông mày `eyebrow001` | nữ | makehuman_system_assets | CC0 |
+| Áo từ `female_sportsuit01`, quần jean từ `female_casualsuit01`, giày từ `shoes05` (đã sửa hình và vật liệu) | nữ | makehuman_system_assets | CC0 |
+
+`nam/scripts/c1_outfits.py` còn các bộ thay thế `male_casualsuit03` và `male_elegantsuit01`, cũng là CC0.
+
+## Tự dựng bằng script
+
+Tóc, dép tổ ong, dây giày, vải caro, gân, máu, vết cắn, con hẻm, chuyển động và toàn bộ âm thanh. Video không có nhạc nền.
 
 ## Công cụ
-| Tên | Phiên bản | Giấy phép |
-|---|---|---|
-| Blender | 5.2.2 LTS | GPL (không áp lên ảnh/video render) |
-| MPFB | 2.0.18 | Mã nguồn GPL-3.0-or-later; asset lõi CC0 |
 
-| Rig Mixamo | kèm MPFB 2.0.18 | CC0 (asset lõi) |
-| Chuyển động Mixamo (khi bạn tải về) | Adobe | Miễn phí bản quyền cho phim, kể cả thương mại; không bắt buộc ghi công; không được phát tán file chuyển động gốc. https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html |
+Blender (GPL) và MPFB (GPL-3.0) là phần mềm. Giấy phép của chúng không áp lên ảnh hay video bạn render ra.
 
-## Asset đang dùng trong nhân vật
-| Asset | Tác giả | Pack | Giấy phép |
-|---|---|---|---|
-| Lưới cơ thể và target khuôn mặt | MakeHuman | kèm MPFB | CC0 |
-| Da `young_asian_male` | MakeHuman | makehuman_system_assets | CC0 |
-| Mắt `high-poly` | MakeHuman | makehuman_system_assets | CC0 |
-| Răng `teeth_base`, lưỡi `tongue01` | MakeHuman | makehuman_system_assets | CC0 |
-| Lông mi `eyelashes01` | MakeHuman | makehuman_system_assets | CC0 |
-| Lông mày `mindfront_eyebrows_05` | Mindfront | eyebrows01 | CC0 |
-| Sơ mi `elvs_male_shirt_untucked_bd1` (đã sửa: nới eo, mô phỏng nếp, vật liệu mới, rách, máu) | Elvaerwyn | shirts02 | **CC-BY** |
-| Quần `mindfront_male_trousers_2` (đã sửa: màu, bụi đất) | Mindfront | pants02 | **CC-BY 4.0** |
+## Khi thêm asset mới
 
-## Dán vào mô tả video YouTube (bắt buộc vì có asset CC-BY)
-```
-3D assets (modified):
-"elvs_male_shirt_untucked_bd1" by Elvaerwyn, CC BY
-"mindfront_male_trousers_2" by Mindfront, CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/
-Source: MakeHuman Community asset packs - https://static.makehumancommunity.org/assets/assetpacks.html
-```
-
-## Tự dựng bằng script (không dùng asset ngoài)
-- Gân, máu khô, vết cắn, quầng mắt, mảng bầm: `scripts/b1_bake_masks.py`, `scripts/b2_skin_eyes.py`
-- Dép tổ ong: `scripts/c2_sandals.py`; tóc: `scripts/c3_hair.py`; vết rách, bẩn, máu trên áo: `scripts/c1_clothes.py`, `scripts/c4_assemble.py`
-
-- Biểu cảm gầm, gằn, há miệng, nhắm mắt: `scripts/f_expressions.py`, kết hợp từ các target biểu cảm kèm MPFB (CC0)
-- Bối cảnh hẻm đêm, đèn, đồ vật: `scripts/e_alley.py` (toàn bộ hình khối và vật liệu tự dựng)
-
-## Đã cài, chưa dùng
-| Pack | Giấy phép |
-|---|---|
-| skins02, eyelashes01 (pack của Mindfront) | CC0 |
-| Các mẫu khác trong shirts02, pants02 | CC-BY: phải ghi tên tác giả nếu dùng |
+Chỉ chọn asset CC0 để giữ video không cần ghi công. Nhiều quần áo trong các gói `shirts02`, `pants02`, `pants03` là CC BY, tức là bắt buộc ghi công.
