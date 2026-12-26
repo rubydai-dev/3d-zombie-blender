@@ -4,6 +4,8 @@ Video nháp 11 giây (640×360, 24 hình/giây): ba nhân vật của [`nhom_son
 
 **[Xem video nháp](nhap/nhap_360p.mp4)**
 
+> **Chỉ là demo tham khảo, không dùng làm mẫu cho video sau.** Đường, nhà và xe đều là ảnh tĩnh `anh/pho.png` chiếu lên các mặt phẳng, không có model 3D cảnh vật. Các video sau phải dựng cảnh vật bằng model 3D thật, trừ khi chủ project yêu cầu khác.
+
 | Bắt đầu file giọng | Nhân vật (vị trí trong khung) | Lời thoại | File giọng |
 |---|---|---|---|
 | 0 giây | Vinh, `deo_kinh` (phải) | "Tháng trước giờ này kẹt xe cứng ngắc hà." | `1_vinh` |

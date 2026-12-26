@@ -16,10 +16,12 @@ Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ th
 
 **[Xem video nháp (11 giây, 360p, có lời thoại)](demo_pho/nhap/nhap_360p.mp4)**
 
+> **Chỉ là demo tham khảo, không dùng làm mẫu cho video sau.** Cảnh phố không phải model 3D mà là một ảnh tĩnh, chỉ ba nhân vật là 3D. Các video sau phải dựng cảnh vật bằng model 3D thật, trừ khi chủ project yêu cầu khác.
+
 Ba thanh niên chưa nhiễm bệnh thận trọng đi giữa một con phố Việt Nam bỏ hoang ban ngày: Hoàng bên trái, Minh ở giữa, Vinh bên phải. Họ nhắc lại chuyện kẹt xe ngày trước, rồi Minh giục cả nhóm đi nhanh trước khi tắt nắng.
 
 - **Góc quay:** góc nhìn thứ ba, một cú máy liên tục ở tầm mắt, lùi dần trước mặt ba người.
-- **Bối cảnh:** ảnh phố tạo bằng AI, chiếu lên các khối 3D đơn giản để có chiều sâu khi máy di chuyển.
+- **Bối cảnh:** một ảnh phố tĩnh tạo bằng AI, chiếu lên vài mặt phẳng (đường, hai dãy nhà, xe) để tạo cảm giác chiều sâu.
 - **Âm thanh:** giọng nói tiếng Việt, tiếng bước chân, ba lô và gió tạo bằng ElevenLabs. Bản nháp dùng gói miễn phí nên cần ghi công ElevenLabs khi đăng.
 
 Lời thoại, cách dựng lại và chỉnh sửa: [demo_pho/README.md](demo_pho/README.md). Các phần dưới đây dành cho video zombie.
