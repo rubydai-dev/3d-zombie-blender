@@ -10,7 +10,7 @@ Hai zombie 3D lê bước trong một con hẻm đêm: nam đi trước, nữ th
 |---|---|
 | ![Hai zombie đi vào hẻm](docs/canh1.jpg) | ![Hai zombie tiến lại gần](docs/canh2.jpg) |
 
-**Video thứ hai:** [Ba người trên phố](demo_pho/README.md), bản nháp 11 giây có lời thoại, dùng ba nhân vật chưa nhiễm bệnh. Video này có giọng nói và ảnh nền không phải CC0.
+**Video thứ hai:** [Ba người trên phố](demo_pho/README.md), bản nháp 11 giây có lời thoại, dùng ba nhân vật chưa nhiễm bệnh. Bản nháp này dùng giọng ElevenLabs gói miễn phí nên cần ghi công ElevenLabs khi đăng.
 
 ## Cần có
 
@@ -74,4 +74,4 @@ Các thư mục `blend/`, `textures/`, `renders/`, `out/` do script tạo ra và
 
 ## Giấy phép asset
 
-Mọi asset của video zombie và của ba nhân vật đều là CC0. Riêng `demo_pho/` có thêm giọng nói, hiệu ứng ElevenLabs và ảnh phố với điều kiện riêng. Danh sách nguồn: [CREDITS.md](CREDITS.md).
+Mọi asset của video zombie và của ba nhân vật đều là CC0. Riêng `demo_pho/` có thêm ảnh phố tạo bằng AI (không cần ghi công) và âm thanh ElevenLabs (bản nháp dùng gói miễn phí, cần ghi công). Danh sách nguồn: [CREDITS.md](CREDITS.md).

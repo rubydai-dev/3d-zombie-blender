@@ -76,4 +76,4 @@ Khóa API đặt trong file `.env` ở thư mục gốc (`ELEVENLABS_API_KEY=...
 
 ## Giấy phép
 
-Khác với video zombie, video này **không hoàn toàn là CC0**: giọng nói, hiệu ứng và ảnh phố có điều kiện riêng. Xem [CREDITS.md](../CREDITS.md#video-ba-người-trên-phố-demo_pho) trước khi đăng.
+Chỉ âm thanh ElevenLabs cần ghi công, vì bản nháp dùng gói miễn phí (cũng không được dùng thương mại). Bản chính thức cần tạo lại giọng nói và hiệu ứng bằng gói trả phí. Ba nhân vật là CC0, ảnh phố tạo bằng AI, đều không cần ghi công. Chi tiết: [CREDITS.md](../CREDITS.md#video-ba-người-trên-phố-demo_pho).

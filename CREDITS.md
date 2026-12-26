@@ -24,12 +24,12 @@ Tóc, vũ khí, ba lô, kính, túi, cổ áo và mũ của nhóm còn sống, d
 
 ## Video ba người trên phố (`demo_pho/`)
 
-Những thứ dưới đây **không phải CC0**:
+Ba nhân vật là CC0 như trên. Phần thêm vào:
 
 | Phần | Nguồn | Điều kiện |
 |---|---|---|
-| Giọng nói `1_vinh`, `2_hoang`, `3_minh` và hiệu ứng `sfx_*` trong `demo_pho/am_thanh/` | ElevenLabs | Theo gói tài khoản lúc tạo: gói miễn phí không cho dùng thương mại và phải ghi công ElevenLabs. Xem lại điều khoản hiện hành trước khi đăng |
-| Ảnh phố `demo_pho/anh/pho.png` | Ảnh do chủ project cung cấp | **Chưa rõ nguồn và giấy phép**, cần xác nhận trước khi đăng |
+| Giọng nói `1_vinh`, `2_hoang`, `3_minh` và hiệu ứng `sfx_*` trong `demo_pho/am_thanh/` | ElevenLabs | Bản nháp tạo bằng gói miễn phí: phải ghi công ElevenLabs, không dùng thương mại. Bản chính thức sẽ tạo lại bằng gói trả phí |
+| Ảnh phố `demo_pho/anh/pho.png` | Ảnh tạo bằng AI, do chủ project cung cấp | Không cần ghi công |
 
 ## Công cụ
 
